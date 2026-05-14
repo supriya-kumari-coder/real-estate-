@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LuxeLanding · Property Details</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-deep: #0c0f14; --bg-surface: #1a1f26; --bg-card: rgba(26,31,38,0.8);
+      --gold-accent: #c5a253; --gold-soft: rgba(197,162,83,0.25);
+      --text-light: #ffffff; --text-muted: #a6aeb8;
+      --nav-height: 90px; --nav-height-shrink: 70px;
+      --transition-butter: cubic-bezier(0.25,0.75,0.35,1.1);
+      --shadow-heavy: 0 25px 50px -15px rgba(0,0,0,0.8);
+    }
+    
+    body { font-family: 'Inter', sans-serif; background: var(--bg-deep); color: var(--text-light); }
+    
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 20px;
+      left: 5%;
+      width: 90%;
+      max-width: 1600px;
+      background: rgba(10,15,20,0.7);
+      backdrop-filter: blur(16px) saturate(200%);
+      -webkit-backdrop-filter: blur(16px) saturate(200%);
+      border-radius: 70px;
+      border: 1px solid rgba(197,162,83,0.15);
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      z-index: 1000;
+      transition: height 0.35s var(--transition-butter);
+    }
+    
+    .navbar.scrolled {
+      height: var(--nav-height-shrink);
+      background: rgba(5,10,15,0.85);
+      backdrop-filter: blur(20px) saturate(220%);
+    }
+    
+    .navbar-container {
+      width: 95%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+    }
+    
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    
+    .logo-placeholder {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(145deg, var(--gold-accent), #8f7e53);
+      border-radius: 14px;
+      transition: transform 0.5s var(--transition-butter);
+    }
+    
+    .navbar-logo:hover .logo-placeholder {
+      transform: rotate(90deg) scale(1.05);
+    }
+    
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 500;
+      background: linear-gradient(120deg, #fff, #d0d5e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .navbar-menu {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 3rem;
+      align-items: center;
+    }
+    
+    .nav-item {
+      position: relative;
+    }
+    
+    .nav-link {
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1rem;
+      color: var(--text-muted);
+      padding: 0.5rem 0;
+      transition: color 0.25s ease;
+      position: relative;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--gold-accent);
+      transition: width 0.3s var(--transition-butter), left 0.3s var(--transition-butter);
+      transform: translateX(-50%);
+    }
+    
+    .nav-link:hover {
+      color: var(--gold-accent);
+    }
+    
+    .nav-link:hover::after {
+      width: 70%;
+    }
+    
+    .nav-link.active {
+      color: var(--gold-accent);
+    }
+    .nav-link.active::after {
+      width: 70%;
+    }
+    
+    .navbar-actions {
+      display: none;
+    }
+    
+    .hamburger {
+      background: none;
+      border: none;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    
+    .hamburger-line {
+      width: 28px;
+      height: 2px;
+      background: var(--text-light);
+      transition: transform 0.35s var(--transition-butter), opacity 0.2s;
+      border-radius: 4px;
+    }
+    
+    @media (max-width: 900px) {
+      .navbar-menu { display: none; }
+      .navbar-actions { display: block; }
+    }
+    
+    /* ===== BACK BUTTON ===== */
+    .back-button {
+      position: fixed;
+      top: 120px;
+      left: 5%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.5rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(197,162,83,0.3);
+      border-radius: 40px;
+      color: var(--text-light);
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    
+    .back-button:hover {
+      border-color: var(--gold-accent);
+      color: var(--gold-accent);
+      transform: translateX(-5px);
+    }
+    
+    /* ===== MAIN CONTAINER ===== */
+    .detail-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 140px 5% 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+    
+    /* ===== LEFT SIDE - IMAGE SLIDER (FLIPKART STYLE) ===== */
+    .gallery-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+    }
+    
+    .main-image-container {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(197,162,83,0.2);
+    }
+    
+    .main-image-slider {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      transition: transform 0.5s ease;
+    }
+    
+    .slide {
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+    }
+    
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(197,162,83,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      z-index: 20;
+      transition: all 0.3s ease;
+    }
+    
+    .slider-btn:hover {
+      background: var(--gold-accent);
+      color: var(--bg-deep);
+    }
+    
+    .slider-btn.prev {
+      left: 15px;
+    }
+    
+    .slider-btn.next {
+      right: 15px;
+    }
+    
+    .image-counter {
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      color: white;
+      border: 1px solid rgba(197,162,83,0.3);
+      z-index: 20;
+    }
+    
+    .thumbnail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    
+    .thumbnail-item {
+      height: 90px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      opacity: 0.7;
+    }
+    
+    .thumbnail-item:hover {
+      opacity: 1;
+    }
+    
+    .thumbnail-item.active {
+      opacity: 1;
+      border-color: var(--gold-accent);
+    }
+    
+    .thumbnail-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    /* ===== RIGHT SIDE - DETAILS ===== */
+    .details-section {
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(197,162,83,0.15);
+      border-radius: 28px;
+      padding: 2rem;
+    }
+    
+    .property-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .property-type-badge {
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      background: var(--gold-accent);
+      color: var(--bg-deep);
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    
+    /* ===== WISHLIST BUTTON ===== */
+    .detail-wishlist {
+      width: 44px;
+      height: 44px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(197,162,83,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .detail-wishlist:hover {
+      transform: scale(1.1);
+      background: rgba(197,162,83,0.2);
+      border-color: var(--gold-accent);
+    }
+    
+    .detail-wishlist.active {
+      color: #ff4757;
+      border-color: #ff4757;
+      background: rgba(255, 71, 87, 0.1);
+    }
+    
+    .property-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .property-location {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--gold-accent);
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .property-price {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--gold-accent);
+      margin-bottom: 2rem;
+    }
+    
+    .property-price small {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .spec-item {
+      padding: 1rem;
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid rgba(197,162,83,0.1);
+    }
+    
+    .spec-label {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    
+    .spec-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    .features-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .features-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+    
+    .features-list li::before {
+      content: '✦';
+      color: var(--gold-accent);
+    }
+    
+    .property-description {
+      color: var(--text-muted);
+      line-height: 1.8;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      padding: 1rem 0;
+      border-top: 1px solid rgba(197,162,83,0.1);
+      border-bottom: 1px solid rgba(197,162,83,0.1);
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      padding: 1rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      font-size: 1rem;
+    }
+    
+    .btn-primary {
+      background: var(--gold-accent);
+      border: none;
+      color: var(--bg-deep);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px var(--gold-accent);
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--gold-accent);
+      color: var(--gold-accent);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(197,162,83,0.1);
+      transform: translateY(-2px);
+    }
+    
+    .agent-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: rgba(0,0,0,0.3);
+      border-radius: 16px;
+    }
+    
+    .agent-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-accent);
+      object-fit: cover;
+    }
+    
+    .agent-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    .agent-title {
+      color: var(--gold-accent);
+      font-size: 0.9rem;
+    }
+    
+    .agent-phone {
+      margin-top: 0.3rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    
+    /* ===== MAP SECTION ===== */
+    .map-section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 5% 3rem;
+    }
+    
+    .map-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .map-title span {
+      color: var(--gold-accent);
+    }
+    
+    .property-map {
+      height: 300px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(197,162,83,0.2);
+    }
+    
+    #detailMap {
+      width: 100%;
+      height: 100%;
+      background: #1a1f26;
+    }
+    
+    .leaflet-container { background: #1a1f26 !important; }
+    .leaflet-tile { filter: brightness(0.6) invert(1) hue-rotate(180deg) saturate(0.8) !important; }
+    
+    /* ===== SIMILAR PROPERTIES ===== */
+    .similar-section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 5% 4rem;
+    }
+    
+    .similar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    
+    .similar-item {
+      background: var(--bg-card);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.5s var(--transition-butter);
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid rgba(197,162,83,0.15);
+    }
+    
+    .similar-item:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold-accent);
+    }
+    
+    .similar-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    
+    .similar-details {
+      padding: 1rem;
+    }
+    
+    .similar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    .similar-price {
+      color: var(--gold-accent);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    
+    .similar-location {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.2rem;
+    }
+    
+    .no-properties {
+      text-align: center;
+      padding: 4rem;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      grid-column: 1 / -1;
+    }
+    
+    @media (max-width: 1024px) {
+      .detail-container {
+        grid-template-columns: 1fr;
+      }
+      .similar-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .thumbnail-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .similar-grid {
+        grid-template-columns: 1fr;
+      }
+      .action-buttons {
+        flex-direction: column;
+      }
+      .specs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .features-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-logo">
+        <div class="logo-placeholder"></div>
+        <span class="brand-name">LuxeLanding</span>
+      </a>
+      <nav class="navbar-menu">
+        <ul class="nav-links">
+          <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+          <li class="nav-item"><a href="flat.html" class="nav-link">Flats</a></li>
+          <li class="nav-item"><a href="plot.html" class="nav-link">Plots</a></li>
+          <li class="nav-item"><a href="bungalow.html" class="nav-link">Bungalows</a></li>
+          <li class="nav-item"><a href="penthouse.html" class="nav-link">Penthouses</a></li>
+          <li class="nav-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li> 
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <a href="javascript:history.back()" class="back-button">← Back</a>
+
+  <div class="detail-container">
+    <!-- LEFT SIDE - FLIPKART STYLE IMAGE SLIDER -->
+    <div class="gallery-section">
+      <div class="main-image-container">
+        <div class="main-image-slider" id="mainImageSlider"></div>
+        <div class="slider-btn prev" onclick="slideImage(-1)">❮</div>
+        <div class="slider-btn next" onclick="slideImage(1)">❯</div>
+        <div class="image-counter" id="imageCounter">1/4</div>
+      </div>
+      <div class="thumbnail-grid" id="thumbnailGrid"></div>
+    </div>
+    
+    <!-- RIGHT SIDE - DETAILS WITH WISHLIST -->
+    <div class="details-section">
+      <div class="property-header">
+        <span class="property-type-badge" id="propertyTypeBadge">Luxury Property</span>
+        <div class="detail-wishlist" id="detailWishlist" onclick="toggleDetailWishlist()">♡</div>
+      </div>
+      <h1 class="property-title" id="propertyTitle">Property Title</h1>
+      <div class="property-location" id="propertyLocation">📍 Location</div>
+      <div class="property-price" id="propertyPrice">₹ Price <small></small></div>
+      
+      <div class="specs-grid" id="propertySpecs"></div>
+      <ul class="features-list" id="propertyFeatures"></ul>
+      <p class="property-description" id="propertyDescription">Description</p>
+      
+      <div class="action-buttons">
+      <button class="btn-primary" onclick="buyNow()">Buy Now</button>
+      <button class="btn-secondary" onclick="scheduleVisit()">Schedule Visit</button>
+      <button class="btn-secondary" onclick="contactAgent()">Contact Agent</button>
+      </div>
+      
+      <div class="agent-info">
+        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1974&auto=format&fit=crop" alt="Agent" class="agent-image">
+        <div>
+          <div class="agent-name" id="agentName">Agent Name</div>
+          <div class="agent-title">Senior Property Consultant</div>
+          <div class="agent-phone" id="agentPhone">📞 +91 98765 43210</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- MAP SECTION -->
+  <div class="map-section">
+    <h2 class="map-title"><span>📍 Location</span> Map</h2>
+    <div class="property-map">
+      <div id="detailMap"></div>
+    </div>
+  </div>
+  
+  <!-- SIMILAR PROPERTIES -->
+  <div class="similar-section">
+    <h2 class="map-title">Similar <span>Properties</span></h2>
+    <div class="similar-grid" id="similarProperties"></div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+      
+      // ===== NAVBAR SCROLL =====
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+      });
+
+      // ===== IMAGE SLIDER VARIABLES =====
+      let currentSlide = 0;
+      let totalSlides = 0;
+      let slideImages = [];
+      
+      // ===== WISHLIST VARIABLES =====
+      let currentPropertyId = '';
+
+      // ===== PROPERTY DATABASE (Indian Properties) =====
+      const propertyDatabase = {
+        // FLATS
+        'flat-mumbai1': {
+          id: 'flat-mumbai1',
+          type: 'Luxury Flat',
+          title: 'Palazzo Tower',
+          location: '📍 Worli, Mumbai',
+          price: '₹8.5 Cr',
+          priceNote: '+ taxes',
+          agent: 'Rajesh Khanna',
+          agentPhone: '+91 98765 43210',
+          coordinates: [19.0178, 72.8478],
+          description: 'Located in Worli, one of Mumbai\'s most premium locations, this stunning 4 BHK apartment offers breathtaking sea views. Features include a modern kitchen, luxury bathrooms, and a large balcony. The building offers swimming pool, gym, and club house facilities.',
+          specs: [
+            { label: 'Bedrooms', value: '4' },
+            { label: 'Bathrooms', value: '5' },
+            { label: 'Area', value: '4,200 sqft' },
+            { label: 'Floor', value: '32nd' },
+            { label: 'View', value: 'Sea' },
+            { label: 'Parking', value: '2 Cars' }
+          ],
+          features: [
+            'Sea View', 'Modern Kitchen', 'Walk-in Closet',
+            'Gym', 'Swimming Pool', '24x7 Security'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600607687644-c7171b42498b?q=80&w=1974&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1974&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=2070&auto=format&fit=crop'
+          ],
+          similar: ['flat-delhi1', 'bung-goa1', 'pent-mumbai1']
+        },
+        
+        'flat-delhi1': {
+          id: 'flat-delhi1',
+          type: 'Luxury Flat',
+          title: 'DLF The Camellias',
+          location: '📍 Gurugram, Delhi NCR',
+          price: '₹9.8 Cr',
+          priceNote: '+ maintenance',
+          agent: 'Vikram Mehta',
+          agentPhone: '+91 98100 12345',
+          coordinates: [28.4595, 77.0715],
+          description: 'Located alongside the DLF Golf Course, this luxury flat is one of Gurugram\'s most premium residences. Stunning views of the lush green golf course. The apartment features modern amenities, private terrace, and club house access.',
+          specs: [
+            { label: 'Bedrooms', value: '4' },
+            { label: 'Bathrooms', value: '5' },
+            { label: 'Area', value: '4,500 sqft' },
+            { label: 'Floor', value: '22nd' },
+            { label: 'View', value: 'Golf Course' },
+            { label: 'Parking', value: '2 Cars' }
+          ],
+          features: [
+            'Golf Course View', 'Private Terrace', 'Modular Kitchen',
+            'Club House', 'Swimming Pool', 'Spa'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1974&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600607687644-c7171b42498b?q=80&w=1974&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=2070&auto=format&fit=crop'
+          ],
+          similar: ['flat-mumbai1', 'bung-jaipur1', 'pent-mumbai1']
+        },
+        
+        // PLOTS
+        'plot-goa1': {
+          id: 'plot-goa1',
+          type: 'Premium Plot',
+          title: 'North Goa Beach Plot',
+          location: '📍 Arambol, Goa',
+          price: '₹3.2 Cr',
+          priceNote: '+ registry',
+          agent: 'Priya Sharma',
+          agentPhone: '+91 98220 54321',
+          coordinates: [15.6888, 73.7049],
+          description: 'Rare beachfront plot in North Goa\'s most sought-after location. This 0.8 acre parcel offers direct beach access and stunning sunset views. Approved for resort development with all utilities at site.',
+          specs: [
+            { label: 'Area', value: '0.8 acres' },
+            { label: 'Frontage', value: '100 ft' },
+            { label: 'Zoning', value: 'Resort' },
+            { label: 'Permits', value: 'Ready' },
+            { label: 'Beach', value: 'Private' },
+            { label: 'View', value: 'Ocean' }
+          ],
+          features: [
+            'Beachfront', 'Resort Zone', 'Building Permits',
+            'Electricity Available', 'Water Connection', 'Gated Community'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1932&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?q=80&w=2034&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1548579142-7c8c7f6a1f1a?q=80&w=1974&auto=format&fit=crop'
+          ],
+          similar: ['bung-goa1', 'bung-kerala1', 'plot-kerala1']
+        },
+        
+        'plot-kerala1': {
+          id: 'plot-kerala1',
+          type: 'Premium Plot',
+          title: 'Kumarakom Lake Plot',
+          location: '📍 Kumarakom, Kerala',
+          price: '₹2.8 Cr',
+          priceNote: '+ registry',
+          agent: 'Thomas Mathew',
+          agentPhone: '+91 98470 11223',
+          coordinates: [9.5955, 76.4267],
+          description: 'Beautiful backwater plot in the heart of Kerala\'s most famous lake district. Perfect for a boutique resort or private retreat. Approved for construction with stunning sunset views over Vembanad Lake.',
+          specs: [
+            { label: 'Area', value: '0.6 acres' },
+            { label: 'Frontage', value: '80 ft' },
+            { label: 'Zoning', value: 'Resort' },
+            { label: 'Permits', value: 'Ready' },
+            { label: 'Lake', value: 'Private' },
+            { label: 'View', value: 'Backwater' }
+          ],
+          features: [
+            'Backwater Front', 'Resort Zone', 'Building Permits',
+            'Electricity', 'Water Connection', 'Sunset View'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1573843980987-8a9a1a1f1f1a?q=80&w=1974&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?q=80&w=2034&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1548579142-7c8c7f6a1f1a?q=80&w=1974&auto=format&fit=crop'
+          ],
+          similar: ['bung-kerala1', 'plot-goa1', 'bung-goa1']
+        },
+        
+        // BUNGALOWS
+        'bung-goa1': {
+          id: 'bung-goa1',
+          type: 'Luxury Bungalow',
+          title: 'Candolim Beach Villa',
+          location: '📍 Candolim, Goa',
+          price: '₹8.5 Cr',
+          priceNote: '+ registration',
+          agent: 'Sanjay Gupta',
+          agentPhone: '+91 98333 45678',
+          coordinates: [15.5181, 73.7625],
+          description: 'Beautiful beachfront villa in the heart of Candolim. This 4 bedroom property features a private pool, landscaped gardens, and direct beach access. Perfect for those seeking a luxury coastal lifestyle.',
+          specs: [
+            { label: 'Bedrooms', value: '4' },
+            { label: 'Bathrooms', value: '5' },
+            { label: 'Area', value: '4,000 sqft' },
+            { label: 'Pool', value: 'Private' },
+            { label: 'Garden', value: '1,500 sqft' },
+            { label: 'Parking', value: '2 Cars' }
+          ],
+          features: [
+            'Private Pool', 'Beachfront', 'Garden',
+            'Outdoor Kitchen', 'Home Theater', 'Staff Quarters'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=1925&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1974&auto=format&fit=crop'
+          ],
+          similar: ['plot-goa1', 'bung-kerala1', 'bung-jaipur1']
+        },
+        
+        'bung-jaipur1': {
+          id: 'bung-jaipur1',
+          type: 'Royal Haveli',
+          title: 'Royal Haveli',
+          location: '📍 Jaipur, Rajasthan',
+          price: '₹9.5 Cr',
+          priceNote: '+ registration',
+          agent: 'Arjun Singh',
+          agentPhone: '+91 98290 87654',
+          coordinates: [26.9124, 75.7873],
+          description: 'Magnificent heritage haveli in the heart of Jaipur. This 5 bedroom property combines traditional Rajasthani architecture with modern amenities. Features a central courtyard, ornate jharokhas, and private gardens.',
+          specs: [
+            { label: 'Bedrooms', value: '5' },
+            { label: 'Bathrooms', value: '6' },
+            { label: 'Area', value: '7,000 sqft' },
+            { label: 'Courtyard', value: 'Yes' },
+            { label: 'Parking', value: '4 Cars' },
+            { label: 'Age', value: '15 years' }
+          ],
+          features: [
+            'Heritage Property', 'Courtyard', 'Rajasthani Architecture',
+            'Modern Amenities', 'Staff Quarters', 'Security'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1974&auto=format&fit=crop'
+          ],
+          similar: ['bung-goa1', 'bung-kerala1', 'flat-delhi1']
+        },
+        
+        'bung-kerala1': {
+          id: 'bung-kerala1',
+          type: 'Lake Villa',
+          title: 'Kumarakom Lake Villa',
+          location: '📍 Kumarakom, Kerala',
+          price: '₹6.5 Cr',
+          priceNote: '+ registration',
+          agent: 'Thomas Mathew',
+          agentPhone: '+91 98470 11223',
+          coordinates: [9.5955, 76.4267],
+          description: 'Stunning backwater villa with direct access to Vembanad Lake. This 4 bedroom property features traditional Kerala architecture with modern comforts. Includes private pool, boat jetty, and lush tropical gardens.',
+          specs: [
+            { label: 'Bedrooms', value: '4' },
+            { label: 'Bathrooms', value: '4' },
+            { label: 'Area', value: '3,500 sqft' },
+            { label: 'Pool', value: 'Private' },
+            { label: 'Jetty', value: 'Private' },
+            { label: 'Parking', value: '2 Cars' }
+          ],
+          features: [
+            'Backwater View', 'Private Pool', 'Boat Jetty',
+            'Garden', 'Modern Kitchen', 'Staff Room'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=1925&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1974&auto=format&fit=crop'
+          ],
+          similar: ['plot-kerala1', 'bung-goa1', 'bung-jaipur1']
+        },
+        
+        // PENTHOUSES
+        'pent-mumbai1': {
+          id: 'pent-mumbai1',
+          type: 'Sky Penthouse',
+          title: 'Palazzo Sky Penthouse',
+          location: '📍 Worli, Mumbai',
+          price: '₹24 Cr',
+          priceNote: '+ taxes',
+          agent: 'Rajesh Khanna',
+          agentPhone: '+91 98765 43210',
+          coordinates: [19.0178, 72.8478],
+          description: 'Spectacular 5 bedroom penthouse occupying the top floor of Mumbai\'s most iconic tower. Features 360-degree views of the Arabian Sea and the Mumbai skyline. Includes private pool, home automation, and staff quarters.',
+          specs: [
+            { label: 'Bedrooms', value: '5' },
+            { label: 'Bathrooms', value: '6' },
+            { label: 'Area', value: '6,500 sqft' },
+            { label: 'Floor', value: '45th' },
+            { label: 'View', value: '360°' },
+            { label: 'Parking', value: '3 Cars' }
+          ],
+          features: [
+            '360° View', 'Private Pool', 'Home Automation',
+            'Staff Quarters', 'Private Elevator', 'Sky Lounge'
+          ],
+          gallery: [
+            'https://images.unsplash.com/photo-1600607688962-70d3867f2fae?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?q=80&w=2070&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600607687644-c7171b42498b?q=80&w=1974&auto=format&fit=crop',
+            'https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=2070&auto=format&fit=crop'
+          ],
+          similar: ['flat-mumbai1', 'pent-delhi1', 'bung-goa1']
+        }
+      };
+
+      // Get property ID from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const propertyId = urlParams.get('id') || 'flat-mumbai1';
+      currentPropertyId = propertyId;
+
+      // Get property data
+      const property = propertyDatabase[propertyId] || propertyDatabase['flat-mumbai1'];
+
+      // ===== INITIALIZE PAGE =====
+      function initPage() {
+        // Set gallery images
+        slideImages = property.gallery;
+        totalSlides = slideImages.length;
+        
+        // Build slider
+        const slider = document.getElementById('mainImageSlider');
+        slider.innerHTML = '';
+        slideImages.forEach((img, index) => {
+          slider.innerHTML += `<div class="slide"><img src="${img}" alt="Property ${index + 1}"></div>`;
+        });
+        updateSlider();
+        
+        // Build thumbnails
+        const thumbnailGrid = document.getElementById('thumbnailGrid');
+        thumbnailGrid.innerHTML = '';
+        slideImages.forEach((img, index) => {
+          thumbnailGrid.innerHTML += `
+            <div class="thumbnail-item ${index === 0 ? 'active' : ''}" onclick="goToSlide(${index})">
+              <img src="${img}" alt="Thumbnail ${index + 1}">
+            </div>
+          `;
+        });
+        
+        // Set property details
+        document.getElementById('propertyTypeBadge').textContent = property.type;
+        document.getElementById('propertyTitle').textContent = property.title;
+        document.getElementById('propertyLocation').textContent = property.location;
+        document.getElementById('propertyPrice').innerHTML = `${property.price} <small>${property.priceNote || ''}</small>`;
+        document.getElementById('propertyDescription').textContent = property.description;
+        document.getElementById('agentName').textContent = property.agent;
+        document.getElementById('agentPhone').textContent = `📞 ${property.agentPhone}`;
+        
+        // Set specs
+        const specsGrid = document.getElementById('propertySpecs');
+        specsGrid.innerHTML = '';
+        property.specs.forEach(spec => {
+          specsGrid.innerHTML += `
+            <div class="spec-item">
+              <div class="spec-label">${spec.label}</div>
+              <div class="spec-value">${spec.value}</div>
+            </div>
+          `;
+        });
+        
+        // Set features
+        const featuresList = document.getElementById('propertyFeatures');
+        featuresList.innerHTML = '';
+        property.features.forEach(feature => {
+          featuresList.innerHTML += `<li>${feature}</li>`;
+        });
+        
+        // Initialize map
+        initMap();
+        
+        // Load similar properties
+        loadSimilarProperties();
+        
+        // Load wishlist status
+        loadWishlistStatus();
+      }
+
+      // ===== IMAGE SLIDER FUNCTIONS =====
+      window.slideImage = function(direction) {
+        currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+        updateSlider();
+      };
+      
+      window.goToSlide = function(index) {
+        currentSlide = index;
+        updateSlider();
+        
+        // Update active thumbnail
+        document.querySelectorAll('.thumbnail-item').forEach((item, i) => {
+          if (i === index) item.classList.add('active');
+          else item.classList.remove('active');
+        });
+      };
+      
+      function updateSlider() {
+        const slider = document.getElementById('mainImageSlider');
+        slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+        document.getElementById('imageCounter').textContent = `${currentSlide + 1}/${totalSlides}`;
+        
+        // Update active thumbnail
+        document.querySelectorAll('.thumbnail-item').forEach((item, i) => {
+          if (i === currentSlide) item.classList.add('active');
+          else item.classList.remove('active');
+        });
+      }
+
+      // ===== WISHLIST FUNCTIONS =====
+      function loadWishlistStatus() {
+        const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        const btn = document.getElementById('detailWishlist');
+        
+        if (wishlist.includes(currentPropertyId)) {
+          btn.classList.add('active');
+          btn.innerHTML = '❤️';
+        } else {
+          btn.classList.remove('active');
+          btn.innerHTML = '♡';
+        }
+      }
+      
+      window.toggleDetailWishlist = function() {
+        const btn = document.getElementById('detailWishlist');
+        const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        
+        if (btn.classList.contains('active')) {
+          btn.classList.remove('active');
+          btn.innerHTML = '♡';
+          const index = wishlist.indexOf(currentPropertyId);
+          if (index > -1) wishlist.splice(index, 1);
+        } else {
+          btn.classList.add('active');
+          btn.innerHTML = '❤️';
+          if (!wishlist.includes(currentPropertyId)) {
+            wishlist.push(currentPropertyId);
+          }
+        }
+        
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+      };
+
+      // ===== MAP FUNCTION =====
+      function initMap() {
+        const map = L.map('detailMap').setView(property.coordinates, 15);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap, CartoDB'
+        }).addTo(map);
+        
+        const goldIcon = L.divIcon({
+          className: 'custom-marker',
+          html: '📍',
+          iconSize: [30, 30],
+          iconAnchor: [15, 30]
+        });
+        
+        L.marker(property.coordinates, { icon: goldIcon }).addTo(map)
+          .bindPopup(property.title)
+          .openPopup();
+      }
+
+      // ===== SIMILAR PROPERTIES =====
+      function loadSimilarProperties() {
+        const similarGrid = document.getElementById('similarProperties');
+        
+        if (!property.similar || property.similar.length === 0) {
+          similarGrid.innerHTML = '<div class="no-properties">No similar properties found</div>';
+          return;
+        }
+        
+        similarGrid.innerHTML = '';
+        property.similar.forEach(similarId => {
+          const similar = propertyDatabase[similarId];
+          if (similar) {
+            similarGrid.innerHTML += `
+              <a href="property-detail.html?id=${similarId}" class="similar-item">
+                <img src="${similar.gallery[0]}" alt="${similar.title}">
+                <div class="similar-details">
+                  <div class="similar-title">${similar.title}</div>
+                  <div class="similar-location">${similar.location}</div>
+                  <div class="similar-price">${similar.price}</div>
+                </div>
+              </a>
+            `;
+          }
+        });
+      }
+
+      // ===== ACTION BUTTONS =====
+      window.scheduleVisit = function() {
+        alert('Thank you! Our team will contact you shortly to schedule a visit.');
+      };
+      
+      window.contactAgent = function() {
+        alert(`To speak with ${property.agent}, please call: ${property.agentPhone}`);
+      };
+    
+      // ===== BUY NOW FUNCTION =====
+window.buyNow = function() {
+  // Get current property ID
+  const propertyId = currentPropertyId; // already defined in page
+  
+  // Get existing purchased properties from localStorage
+  let purchased = JSON.parse(localStorage.getItem('purchased')) || [];
+  
+  // Check if already purchased
+  if (!purchased.includes(propertyId)) {
+    purchased.push(propertyId);
+    localStorage.setItem('purchased', JSON.stringify(purchased));
+    alert('Congratulations! Property added to your purchases. Check your dashboard.');
+  } else {
+    alert('You already own this property!');
+  }
+};
+      // Initialize the page
+      initPage();
+    })();
+  </script>
+</body>
+</html>

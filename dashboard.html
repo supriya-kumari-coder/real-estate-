@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LuxeLanding · My Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-deep: #0c0f14;
+      --bg-surface: #1a1f26;
+      --bg-card: rgba(26,31,38,0.8);
+      --gold-accent: #c5a253;
+      --gold-soft: rgba(197,162,83,0.25);
+      --text-light: #ffffff;
+      --text-muted: #a6aeb8;
+      --nav-height: 90px;
+      --nav-height-shrink: 70px;
+      --transition-butter: cubic-bezier(0.25,0.75,0.35,1.1);
+      --shadow-heavy: 0 25px 50px -15px rgba(0,0,0,0.8);
+      --success-green: #51cf66;
+      --warning-yellow: #ffd43b;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-light);
+      overflow-x: hidden;
+    }
+    
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 20px;
+      left: 5%;
+      width: 90%;
+      max-width: 1600px;
+      background: rgba(10,15,20,0.7);
+      backdrop-filter: blur(16px) saturate(200%);
+      -webkit-backdrop-filter: blur(16px) saturate(200%);
+      border-radius: 70px;
+      border: 1px solid rgba(197,162,83,0.15);
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      z-index: 1000;
+      transition: height 0.35s var(--transition-butter);
+    }
+    
+    .navbar.scrolled {
+      height: var(--nav-height-shrink);
+      background: rgba(5,10,15,0.85);
+    }
+    
+    .navbar-container {
+      width: 95%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+    }
+    
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    
+    .logo-placeholder {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(145deg, var(--gold-accent), #8f7e53);
+      border-radius: 14px;
+      transition: transform 0.5s var(--transition-butter);
+    }
+    
+    .navbar-logo:hover .logo-placeholder {
+      transform: rotate(90deg) scale(1.05);
+    }
+    
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 500;
+      background: linear-gradient(120deg, #fff, #d0d5e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .navbar-menu {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 3rem;
+      align-items: center;
+    }
+    
+    .nav-item {
+      position: relative;
+    }
+    
+    .nav-link {
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1rem;
+      color: var(--text-muted);
+      padding: 0.5rem 0;
+      transition: color 0.25s ease;
+      position: relative;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--gold-accent);
+      transition: width 0.3s var(--transition-butter), left 0.3s var(--transition-butter);
+      transform: translateX(-50%);
+    }
+    
+    .nav-link:hover {
+      color: var(--gold-accent);
+    }
+    
+    .nav-link:hover::after {
+      width: 70%;
+    }
+    
+    .nav-link.active {
+      color: var(--gold-accent);
+    }
+    .nav-link.active::after {
+      width: 70%;
+    }
+    
+    .navbar-actions {
+      display: none;
+    }
+    
+    .hamburger {
+      background: none;
+      border: none;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    
+    .hamburger-line {
+      width: 28px;
+      height: 2px;
+      background: var(--text-light);
+      transition: transform 0.35s var(--transition-butter), opacity 0.2s;
+      border-radius: 4px;
+    }
+    
+    @media (max-width: 900px) {
+      .navbar-menu { display: none; }
+      .navbar-actions { display: block; }
+    }
+    
+    /* ===== DASHBOARD CONTAINER ===== */
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 140px 5% 4rem;
+      animation: fadeIn 1s var(--transition-butter) forwards;
+    }
+    
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* ===== WELCOME SECTION ===== */
+    .welcome-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    
+    .welcome-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .welcome-text h1 span {
+      color: var(--gold-accent);
+      font-style: italic;
+    }
+    
+    .welcome-text p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+    
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 2rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(197,162,83,0.15);
+      border-radius: 60px;
+      transition: transform 0.3s ease;
+    }
+    
+    .user-badge:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-accent);
+    }
+    
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-accent), #8f7e53);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--bg-deep);
+    }
+    
+    .user-info h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    .user-info p {
+      color: var(--gold-accent);
+      font-size: 0.9rem;
+    }
+    
+    /* ===== STATS CARDS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .stat-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(197,162,83,0.15);
+      border-radius: 24px;
+      padding: 2rem;
+      transition: all 0.5s var(--transition-butter);
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.8s var(--transition-butter) forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    
+    @keyframes slideUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold-accent);
+      box-shadow: 0 30px 50px -20px #000;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, var(--gold-soft), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+    
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+    
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(197,162,83,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: var(--gold-accent);
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover .stat-icon {
+      transform: scale(1.1) rotate(5deg);
+      background: var(--gold-accent);
+      color: var(--bg-deep);
+    }
+    
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    /* ===== SECTION TABS ===== */
+    .section-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(197,162,83,0.2);
+      padding-bottom: 1rem;
+    }
+    
+    .tab-btn {
+      padding: 0.8rem 2rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -1rem;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--gold-accent);
+      transition: width 0.3s ease;
+    }
+    
+    .tab-btn:hover {
+      color: var(--gold-accent);
+    }
+    
+    .tab-btn.active {
+      color: var(--gold-accent);
+    }
+    
+    .tab-btn.active::after {
+      width: 100%;
+    }
+    
+    /* ===== PROPERTIES GRID ===== */
+    .properties-section {
+      margin-bottom: 4rem;
+      display: none;
+    }
+    
+    .properties-section.active {
+      display: block;
+      animation: fadeSection 0.5s ease;
+    }
+    
+    @keyframes fadeSection {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+    }
+    
+    .section-header h2 span {
+      color: var(--gold-accent);
+    }
+    
+    .section-count {
+      color: var(--gold-accent);
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 2rem;
+    }
+    
+    /* ===== PROPERTY CARD ===== */
+    .property-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(197,162,83,0.15);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.5s var(--transition-butter);
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      animation: cardAppear 0.8s var(--transition-butter) forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    
+    .property-card:nth-child(1) { animation-delay: 0.1s; }
+    .property-card:nth-child(2) { animation-delay: 0.2s; }
+    .property-card:nth-child(3) { animation-delay: 0.3s; }
+    .property-card:nth-child(4) { animation-delay: 0.4s; }
+    .property-card:nth-child(5) { animation-delay: 0.5s; }
+    .property-card:nth-child(6) { animation-delay: 0.6s; }
+    
+    @keyframes cardAppear {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .property-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--gold-accent);
+      box-shadow: 0 30px 50px -20px #000;
+    }
+    
+    .card-image-container {
+      position: relative;
+      overflow: hidden;
+      height: 200px;
+    }
+    
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    
+    .property-card:hover .card-image {
+      transform: scale(1.05);
+    }
+    
+    /* Property Badges */
+    .property-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      padding: 0.4rem 1rem;
+      background: var(--gold-accent);
+      color: var(--bg-deep);
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      z-index: 10;
+    }
+    
+    .property-badge.purchased {
+      background: var(--success-green);
+      color: var(--bg-deep);
+    }
+    
+    .property-badge.wishlist {
+      background: #ff4757;
+      color: white;
+    }
+    
+    /* Remove Button */
+    .remove-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 36px;
+      height: 36px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(197,162,83,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 20;
+      border: none;
+    }
+    
+    .remove-btn:hover {
+      background: #ff4757;
+      color: white;
+      transform: scale(1.1);
+    }
+    
+    .card-content {
+      padding: 1.5rem;
+    }
+    
+    .property-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.3rem;
+    }
+    
+    .property-location {
+      color: var(--gold-accent);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    
+    .property-specs {
+      display: flex;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .property-price {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--gold-accent);
+    }
+    
+    .purchase-date {
+      margin-top: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    
+    .view-details {
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      margin-top: 1rem;
+      background: transparent;
+      border: 1px solid var(--gold-accent);
+      color: var(--gold-accent);
+      font-size: 0.9rem;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+    }
+    
+    .property-card:hover .view-details {
+      background: var(--gold-accent);
+      color: var(--bg-deep);
+    }
+    
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem;
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px dashed rgba(197,162,83,0.3);
+    }
+    
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-light);
+    }
+    
+    .empty-state p {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+    
+    .btn-explore {
+      display: inline-block;
+      padding: 1rem 2rem;
+      background: transparent;
+      border: 2px solid var(--gold-accent);
+      color: var(--gold-accent);
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: 40px;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-explore:hover {
+      background: var(--gold-accent);
+      color: var(--bg-deep);
+    }
+    
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(197,162,83,0.1);
+      margin-top: 2rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .welcome-section {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .section-tabs {
+        flex-direction: column;
+      }
+      
+      .tab-btn {
+        width: 100%;
+        text-align: left;
+      }
+      
+      .tab-btn::after {
+        bottom: -0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-logo">
+        <div class="logo-placeholder"></div>
+        <span class="brand-name">LuxeLanding</span>
+      </a>
+      <nav class="navbar-menu">
+        <ul class="nav-links">
+          <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+          <li class="nav-item"><a href="flat.html" class="nav-link">Flats</a></li>
+          <li class="nav-item"><a href="plot.html" class="nav-link">Plots</a></li>
+          <li class="nav-item"><a href="bungalow.html" class="nav-link">Bungalows</a></li>
+          <li class="nav-item"><a href="penthouse.html" class="nav-link">Penthouses</a></li>
+          <li class="nav-item"><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- DASHBOARD MAIN CONTENT -->
+  <div class="dashboard-container">
+    
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <div class="welcome-text">
+        <h1>Welcome back, <span>Property Owner</span></h1>
+        <p>Manage your purchased properties and wishlist</p>
+      </div>
+      <div class="user-badge">
+        <div class="user-avatar">👤</div>
+        <div class="user-info">
+          <h4>Rajesh Sharma</h4>
+          <p>Premium Member</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🏠</div>
+        <div class="stat-value" id="purchasedCount">0</div>
+        <div class="stat-label">Properties Purchased</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">❤️</div>
+        <div class="stat-value" id="wishlistCount">0</div>
+        <div class="stat-label">In Wishlist</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value" id="totalValue">₹0</div>
+        <div class="stat-label">Total Investment</div>
+      </div>
+    </div>
+
+    <!-- Section Tabs -->
+    <div class="section-tabs">
+      <button class="tab-btn active" onclick="showSection('purchased')">Purchased Properties</button>
+      <button class="tab-btn" onclick="showSection('wishlist')">My Wishlist</button>
+    </div>
+
+    <!-- Purchased Properties Section -->
+    <div id="purchasedSection" class="properties-section active">
+      <div class="section-header">
+        <h2>My <span>Purchased</span> Properties</h2>
+        <div class="section-count" id="purchasedSectionCount">0 properties</div>
+      </div>
+      <div class="properties-grid" id="purchasedGrid">
+        <!-- Purchased properties will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Wishlist Section -->
+    <div id="wishlistSection" class="properties-section">
+      <div class="section-header">
+        <h2>My <span>Wishlist</span></h2>
+        <div class="section-count" id="wishlistSectionCount">0 properties</div>
+      </div>
+      <div class="properties-grid" id="wishlistGrid">
+        <!-- Wishlist properties will be loaded here -->
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <p>© LuxeLanding — Your Personal Dashboard</p>
+  </footer>
+
+  <script>
+    (function() {
+      'use strict';
+      
+      // ===== NAVBAR SCROLL EFFECT =====
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+      });
+
+      // ===== PROPERTY DATABASE (Same as property-detail.html) =====
+      const propertyDatabase = {
+        // FLATS
+        'flat-mumbai1': {
+          id: 'flat-mumbai1',
+          type: 'Luxury Flat',
+          title: 'Palazzo Tower',
+          location: 'Worli, Mumbai',
+          price: '₹8.5 Cr',
+          specs: '4 BHK · 4,200 sqft · Sea View',
+          image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2070&auto=format&fit=crop'
+        },
+        'flat-delhi1': {
+          id: 'flat-delhi1',
+          type: 'Luxury Flat',
+          title: 'DLF The Camellias',
+          location: 'Gurugram, Delhi NCR',
+          price: '₹9.8 Cr',
+          specs: '4 BHK · 4,500 sqft · Golf Course',
+          image: 'https://images.unsplash.com/photo-1600566752355-35792bedcfea?q=80&w=1974&auto=format&fit=crop'
+        },
+        
+        // PLOTS
+        'plot-goa1': {
+          id: 'plot-goa1',
+          type: 'Premium Plot',
+          title: 'North Goa Beach Plot',
+          location: 'Arambol, Goa',
+          price: '₹3.2 Cr',
+          specs: '0.8 acres · Beachfront · Resort Zone',
+          image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1932&auto=format&fit=crop'
+        },
+        'plot-kerala1': {
+          id: 'plot-kerala1',
+          type: 'Premium Plot',
+          title: 'Kumarakom Lake Plot',
+          location: 'Kumarakom, Kerala',
+          price: '₹2.8 Cr',
+          specs: '0.6 acres · Backwater · Resort',
+          image: 'https://images.unsplash.com/photo-1573843980987-8a9a1a1f1f1a?q=80&w=1974&auto=format&fit=crop'
+        },
+        
+        // BUNGALOWS
+        'bung-goa1': {
+          id: 'bung-goa1',
+          type: 'Luxury Bungalow',
+          title: 'Candolim Beach Villa',
+          location: 'Candolim, Goa',
+          price: '₹8.5 Cr',
+          specs: '4 BHK · 4,000 sqft · Private Pool',
+          image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop'
+        },
+        'bung-jaipur1': {
+          id: 'bung-jaipur1',
+          type: 'Royal Haveli',
+          title: 'Royal Haveli',
+          location: 'Jaipur, Rajasthan',
+          price: '₹9.5 Cr',
+          specs: '5 BHK · 7,000 sqft · Heritage',
+          image: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?q=80&w=2070&auto=format&fit=crop'
+        },
+        'bung-kerala1': {
+          id: 'bung-kerala1',
+          type: 'Lake Villa',
+          title: 'Kumarakom Lake Villa',
+          location: 'Kumarakom, Kerala',
+          price: '₹6.5 Cr',
+          specs: '4 BHK · 3,500 sqft · Backwater',
+          image: 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=2070&auto=format&fit=crop'
+        },
+        
+        // PENTHOUSES
+        'pent-mumbai1': {
+          id: 'pent-mumbai1',
+          type: 'Sky Penthouse',
+          title: 'Palazzo Sky Penthouse',
+          location: 'Worli, Mumbai',
+          price: '₹24 Cr',
+          specs: '5 BHK · 6,500 sqft · 360° View',
+          image: 'https://images.unsplash.com/photo-1600607688962-70d3867f2fae?q=80&w=2070&auto=format&fit=crop'
+        }
+      };
+
+      // ===== LOAD USER DATA =====
+      function loadUserData() {
+        // Get purchased properties from localStorage
+        const purchased = JSON.parse(localStorage.getItem('purchased')) || [];
+        // Get wishlist from localStorage
+        const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        
+        // Update stats
+        document.getElementById('purchasedCount').textContent = purchased.length;
+        document.getElementById('wishlistCount').textContent = wishlist.length;
+        
+        // Calculate total value
+        let totalValue = 0;
+        purchased.forEach(id => {
+          const prop = propertyDatabase[id];
+          if (prop) {
+            const price = parseInt(prop.price.replace(/[^0-9]/g, ''));
+            totalValue += price;
+          }
+        });
+        document.getElementById('totalValue').textContent = `₹${(totalValue/100).toFixed(1)}Cr`;
+        
+        // Update section counts
+        document.getElementById('purchasedSectionCount').textContent = 
+          purchased.length === 0 ? 'No properties' : `${purchased.length} properties`;
+        document.getElementById('wishlistSectionCount').textContent = 
+          wishlist.length === 0 ? 'No properties' : `${wishlist.length} properties`;
+        
+        // Load purchased properties
+        loadPurchasedProperties(purchased);
+        
+        // Load wishlist properties
+        loadWishlistProperties(wishlist);
+      }
+
+      // ===== LOAD PURCHASED PROPERTIES =====
+      function loadPurchasedProperties(purchasedIds) {
+        const grid = document.getElementById('purchasedGrid');
+        
+        if (purchasedIds.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🏠</div>
+              <h3>No Purchased Properties Yet</h3>
+              <p>Start exploring and buy your dream property</p>
+              <a href="flat.html" class="btn-explore">Explore Properties</a>
+            </div>
+          `;
+          return;
+        }
+        
+        grid.innerHTML = '';
+        purchasedIds.forEach(id => {
+          const prop = propertyDatabase[id];
+          if (prop) {
+            // Random purchase date (for demo)
+            const date = new Date();
+            date.setDate(date.getDate() - Math.floor(Math.random() * 30));
+            const purchaseDate = date.toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            });
+            
+            grid.innerHTML += `
+              <a href="property-detail.html?id=${prop.id}" class="property-card">
+                <div class="card-image-container">
+                  <img src="${prop.image}" alt="${prop.title}" class="card-image">
+                  <div class="property-badge purchased">✓ Purchased</div>
+                </div>
+                <div class="card-content">
+                  <h3 class="property-title">${prop.title}</h3>
+                  <div class="property-location">📍 ${prop.location}</div>
+                  <div class="property-specs">${prop.specs}</div>
+                  <div class="property-price">${prop.price}</div>
+                  <div class="purchase-date">📅 Purchased on: ${purchaseDate}</div>
+                  <span class="view-details">View Details →</span>
+                </div>
+              </a>
+            `;
+          }
+        });
+      }
+
+      // ===== LOAD WISHLIST PROPERTIES =====
+      function loadWishlistProperties(wishlistIds) {
+        const grid = document.getElementById('wishlistGrid');
+        
+        if (wishlistIds.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">❤️</div>
+              <h3>Your Wishlist is Empty</h3>
+              <p>Save your favorite properties to view them later</p>
+              <a href="flat.html" class="btn-explore">Explore Properties</a>
+            </div>
+          `;
+          return;
+        }
+        
+        grid.innerHTML = '';
+        wishlistIds.forEach(id => {
+          const prop = propertyDatabase[id];
+          if (prop) {
+            grid.innerHTML += `
+              <div class="property-card" style="cursor: default;">
+                <div class="card-image-container">
+                  <img src="${prop.image}" alt="${prop.title}" class="card-image">
+                  <div class="property-badge wishlist">❤️ In Wishlist</div>
+                  <button class="remove-btn" onclick="removeFromWishlist('${prop.id}', event)">✕</button>
+                </div>
+                <div class="card-content">
+                  <h3 class="property-title">${prop.title}</h3>
+                  <div class="property-location">📍 ${prop.location}</div>
+                  <div class="property-specs">${prop.specs}</div>
+                  <div class="property-price">${prop.price}</div>
+                  <a href="property-detail.html?id=${prop.id}" class="view-details">View Details →</a>
+                </div>
+              </div>
+            `;
+          }
+        });
+      }
+
+      // ===== REMOVE FROM WISHLIST =====
+      window.removeFromWishlist = function(id, event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        wishlist = wishlist.filter(item => item !== id);
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        
+        // Reload data
+        loadUserData();
+      };
+
+      // ===== SHOW/HIDE SECTIONS =====
+      window.showSection = function(section) {
+        const purchasedSection = document.getElementById('purchasedSection');
+        const wishlistSection = document.getElementById('wishlistSection');
+        const tabs = document.querySelectorAll('.tab-btn');
+        
+        if (section === 'purchased') {
+          purchasedSection.classList.add('active');
+          wishlistSection.classList.remove('active');
+          tabs[0].classList.add('active');
+          tabs[1].classList.remove('active');
+        } else {
+          purchasedSection.classList.remove('active');
+          wishlistSection.classList.add('active');
+          tabs[0].classList.remove('active');
+          tabs[1].classList.add('active');
+        }
+      };
+
+      // ===== SIMULATE PURCHASE (for demo) =====
+      // This adds some demo data if nothing exists
+      function initDemoData() {
+        if (!localStorage.getItem('purchased')) {
+          // Add some sample purchased properties
+          localStorage.setItem('purchased', JSON.stringify(['flat-mumbai1', 'bung-goa1']));
+        }
+        
+        if (!localStorage.getItem('wishlist')) {
+          // Add some sample wishlist properties
+          localStorage.setItem('wishlist', JSON.stringify(['pent-mumbai1', 'plot-goa1', 'bung-jaipur1']));
+        }
+      }
+
+      // Initialize demo data (remove in production)
+      initDemoData();
+      
+      // Load user data on page load
+      loadUserData();
+      
+    })();
+  </script>
+</body>
+</html>

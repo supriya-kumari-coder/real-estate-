@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LuxeLanding · elite access</title>
+  <!-- premium fonts: Playfair Display for headings, Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- RESET & VARIABLES ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --deep-navy: #0a0f15;
+      --black-deep: #030507;
+      --gold-luxury: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.12);
+      --glass-bg: rgba(10, 15, 21, 0.75);
+      --glass-border: rgba(212, 175, 55, 0.1);
+      --text-light: #ffffff;
+      --text-muted: #a0a8b2;
+      --shadow-heavy: 0 30px 50px -25px rgba(0,0,0,0.8);
+      --transition-smooth: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--deep-navy);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- SPLIT SCREEN LAYOUT with animated gradient transition ---------- */
+    .login-page {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      position: relative;
+      background: var(--black-deep);
+    }
+
+    /* Animated gradient transition between left and right */
+    .login-page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 200px;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(212, 175, 55, 0.08) 25%, 
+        rgba(212, 175, 55, 0.12) 50%,
+        rgba(212, 175, 55, 0.08) 75%,
+        transparent 100%);
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+      animation: gradientPulse 8s infinite alternate;
+      mix-blend-mode: overlay;
+    }
+
+    @keyframes gradientPulse {
+      0% { opacity: 0.3; width: 150px; filter: blur(20px); }
+      100% { opacity: 0.8; width: 300px; filter: blur(40px); }
+    }
+
+    /* LEFT SIDE: luxury image with overlay */
+    .left-hero {
+      flex: 1.2;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2075&auto=format&fit=crop') center/cover no-repeat;
+      animation: heroFadeIn 1.5s var(--transition-smooth) forwards;
+    }
+
+    .left-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.8) 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 550px;
+      padding: 3rem;
+      animation: slideUpFade 1.2s var(--transition-smooth) 0.3s both;
+    }
+
+    .hero-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 4.5vw, 4rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+      color: var(--text-light);
+      text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    }
+
+    .hero-content h1 span {
+      color: var(--gold-luxury);
+      font-style: italic;
+      display: block;
+      font-weight: 500;
+    }
+
+    .hero-description {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.7;
+      margin-bottom: 1.8rem;
+      max-width: 420px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .hero-accent {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-luxury), transparent);
+      margin-top: 1.5rem;
+    }
+
+    /* RIGHT SIDE: glass card container */
+    .right-card {
+      flex: 0.9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--deep-navy);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* subtle rotating radial light */
+    .right-card::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(0deg);
+      animation: rotateLight 25s infinite linear;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes rotateLight {
+      0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.1); }
+      100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
+    }
+
+    /* SMALLER GLASS CARD - reduced size and spacing */
+    .glass-card {
+      position: relative;
+      width: 100%;
+      max-width: 380px; /* reduced from 460px */
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 36px; /* slightly smaller radius */
+      padding: 2rem 1.8rem; /* reduced padding */
+      box-shadow: var(--shadow-heavy), 0 0 0 1px rgba(212,175,55,0.1) inset;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* subtle animated border */
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, transparent, var(--gold-luxury), transparent);
+      border-radius: 38px;
+      z-index: -1;
+      animation: borderGlow 5s infinite alternate;
+      opacity: 0.15;
+    }
+
+    @keyframes borderGlow {
+      0% { opacity: 0.1; filter: blur(2px); }
+      100% { opacity: 0.25; filter: blur(3px); }
+    }
+
+    /* glass reflection strip */
+    .glass-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(255, 255, 255, 0.02),
+        rgba(212, 175, 55, 0.05),
+        rgba(255, 255, 255, 0.02),
+        transparent
+      );
+      transform: rotate(30deg);
+      animation: reflectionSweep 12s infinite linear;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes reflectionSweep {
+      0% { transform: rotate(30deg) translateX(-100%); }
+      40% { transform: rotate(30deg) translateX(100%); }
+      100% { transform: rotate(30deg) translateX(200%); }
+    }
+
+    /* logo - smaller */
+    .card-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1.2rem;
+      justify-content: center;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(145deg, var(--gold-luxury), #b8962c);
+      border-radius: 12px;
+      transition: transform 0.5s var(--transition-smooth);
+    }
+
+    .card-logo:hover .logo-icon {
+      transform: rotate(90deg) scale(1.05);
+    }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #fff, #e0e0e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; /* smaller */
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 0.2rem;
+      color: var(--text-light);
+    }
+
+    .card-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem; /* reduced */
+    }
+
+    /* ---------- FORM STYLES - tighter spacing ---------- */
+    .form-group {
+      margin-bottom: 1.2rem; /* reduced from 1.8rem */
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.75rem; /* smaller */
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(212,175,55,0.15);
+      border-radius: 12px; /* slightly smaller */
+      padding: 0.8rem 1rem; /* reduced padding */
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text-light);
+      transition: all 0.3s var(--transition-smooth);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--gold-luxury);
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
+      background: rgba(0,0,0,0.5);
+    }
+
+    /* password wrapper */
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: color 0.3s ease;
+      z-index: 3;
+    }
+
+    .toggle-password:hover {
+      color: var(--gold-luxury);
+    }
+
+    /* form extras row - tighter */
+    .form-extras {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      font-size: 0.8rem;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .remember-me input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(212,175,55,0.3);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .remember-me input[type="checkbox"]:checked {
+      background: var(--gold-luxury);
+      border-color: var(--gold-luxury);
+    }
+
+    .remember-me input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--black-deep);
+      font-size: 11px;
+    }
+
+    .forgot-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .forgot-link:hover {
+      color: var(--gold-luxury);
+      border-bottom-color: var(--gold-luxury);
+    }
+
+    /* premium gradient gold button - smaller */
+    .btn-gold {
+      width: 100%;
+      padding: 0.9rem; /* reduced */
+      background: linear-gradient(135deg, #d4af37, #b68a2c);
+      border: none;
+      border-radius: 32px;
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 0.8rem;
+      box-shadow: 0 8px 20px -10px rgba(212,175,55,0.2);
+    }
+
+
+    .btn-gold::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.6s var(--transition-smooth);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px -8px #d4af37;
+    }
+
+    .btn-gold:hover::before {
+      left: 100%;
+    }
+    
+
+
+     .btn-golden {
+      width: 100%;
+      padding: 0.9rem; /* reduced */
+      background: linear-gradient(135deg, #988239, #8f753c);
+      border: none;
+      border-radius: 32px;
+      color: var(--text-light);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 0.8rem;
+      box-shadow: 0 8px 20px -10px rgba(212,175,55,0.2);
+    }
+
+
+    .btn-golden::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.6s var(--transition-smooth);
+    }
+
+    .btn-golden:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px -8px #d4af37;
+    }
+
+    .btn-golden:hover::before {
+      left: 100%;
+    }
+
+    /* back to main page button - smaller */
+    .btn-secondary {
+      width: 100%;
+      padding: 0.8rem; /* reduced */
+      background: transparent;
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 32px;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-luxury);
+      color: var(--gold-luxury);
+      background: rgba(212,175,55,0.03);
+    }
+
+    /* divider - tighter */
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      margin: 1rem 0 0.8rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212,175,55,0.2), transparent);
+    }
+
+    .divider span {
+      margin: 0 0.8rem;
+    }
+
+    .register-text {
+      text-align: center;
+      margin-top: 1rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .register-text a {
+      color: var(--gold-luxury);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .register-text a:hover {
+      border-bottom-color: var(--gold-luxury);
+    }
+
+    /* error message */
+    .error-message {
+      color: #ff6b6b;
+      font-size: 0.7rem;
+      margin-top: 0.2rem;
+      padding-left: 0.5rem;
+      min-height: 16px;
+    }
+
+    /* redirect animation */
+    body.redirecting {
+      animation: zoomOut 0.6s var(--transition-smooth) forwards;
+    }
+
+    @keyframes zoomOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
+    @keyframes heroFadeIn {
+      0% { opacity: 0; transform: scale(1.05); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* responsive */
+    @media (max-width: 1024px) {
+      .login-page {
+        flex-direction: column;
+      }
+      .login-page::before {
+        left: 0;
+        top: 50%;
+        width: 100%;
+        height: 100px;
+        transform: translateY(-50%);
+        background: linear-gradient(180deg, 
+          transparent 0%, 
+          rgba(212,175,55,0.08) 25%, 
+          rgba(212,175,55,0.12) 50%,
+          rgba(212,175,55,0.08) 75%,
+          transparent 100%);
+      }
+      .left-hero {
+        min-height: 35vh;
+      }
+      .hero-content {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 2rem;
+      }
+      .hero-accent {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .right-card {
+        padding: 1rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .glass-card {
+        max-width: 340px;
+        padding: 1.5rem;
+      }
+      .card-title {
+        font-size: 1.6rem;
+      }
+      .hero-content h1 {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <!-- LEFT SIDE: luxury hero image -->
+    <div class="left-hero">
+      <div class="hero-content">
+        <h1>
+          Welcome to <span>LuxeLanding</span>
+        </h1>
+        <p class="hero-description">
+          Curating the world's most extraordinary estates. 
+          Unlock elite access to off-market properties and 
+          bespoke investment opportunities.
+        </p>
+        <div class="hero-accent"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: smaller glass card with tighter spacing -->
+    <div class="right-card">
+      <div class="glass-card">
+        <div class="card-logo">
+          <div class="logo-icon"></div>
+          <span class="logo-text">LuxeLanding</span>
+        </div>
+        <h2 class="card-title">Member Access</h2>
+        <p class="card-subtitle">Sign in to your private portfolio</p>
+
+        <form id="loginForm" novalidate>
+          <!-- Username field -->
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input type="text" id="username" name="username" class="form-input" placeholder="Enter your username" required>
+            <div class="error-message" id="usernameError"></div>
+          </div>
+
+          <!-- Password field with show/hide -->
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required minlength="6">
+              <span class="toggle-password" id="togglePassword">👁️</span>
+            </div>
+            <div class="error-message" id="passwordError"></div>
+          </div>
+
+          <!-- Remember me & Forgot password -->
+
+        <div class="form-extras">
+         <label class="remember-me">
+          <input type="checkbox" id="remember">
+          <span>Remember me</span>
+         </label>
+        <a href="forgot-password.html" class="forgot-link">Forgot password?</a>  
+        </div>
+
+          <!-- Login button -->
+    <a href="login.html">
+    <button type="button" class="btn-gold">Login</button>
+</a>
+
+<a href="sign.html">
+    <button type="button" class="btn-golden">Sign up</button>
+</a>
+          
+
+          <!-- Back to main page button (redirects to index.html) -->
+          <a href="index.html" class="btn-secondary" id="backToMain">← Back to Main Page</a>
+
+          <div class="divider">
+            <span>New to LuxeLanding?</span>
+          </div>
+          <div class="register-text">
+            <a href="#" id="registerLink">Request membership access</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // Show/hide password
+      const togglePassword = document.getElementById('togglePassword');
+      const passwordInput = document.getElementById('password');
+      
+      if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+          const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          passwordInput.setAttribute('type', type);
+          this.textContent = type === 'password' ? '👁️' : '👁️‍🗨️';
+        });
+      }
+
+      // Form validation & redirect
+      const loginForm = document.getElementById('loginForm');
+      const usernameInput = document.getElementById('username');
+      const usernameError = document.getElementById('usernameError');
+      const passwordError = document.getElementById('passwordError');
+      const body = document.body;
+      const forgotLink = document.getElementById('forgotPassword');
+      const registerLink = document.getElementById('registerLink');
+
+      function clearErrors() {
+        usernameError.textContent = '';
+        passwordError.textContent = '';
+        usernameInput.style.borderColor = '';
+        passwordInput.style.borderColor = '';
+      }
+
+      function showError(input, errorEl, message) {
+        input.style.borderColor = '#ff6b6b';
+        errorEl.textContent = message;
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          clearErrors();
+
+          const username = usernameInput.value.trim();
+          const password = passwordInput.value;
+          let isValid = true;
+
+          if (!username) {
+            showError(usernameInput, usernameError, 'Username is required');
+            isValid = false;
+          }
+
+          if (!password) {
+            showError(passwordInput, passwordError, 'Password is required');
+            isValid = false;
+          } else if (password.length < 6) {
+            showError(passwordInput, passwordError, 'Min 6 characters');
+            isValid = false;
+          }
+
+          if (isValid) {
+            const rememberCheckbox = document.getElementById('remember');
+            if (rememberCheckbox && rememberCheckbox.checked) {
+              localStorage.setItem('rememberLuxe', 'true');
+            } else {
+              localStorage.removeItem('rememberLuxe');
+            }
+
+            body.classList.add('redirecting');
+            setTimeout(() => {
+              window.location.href = 'dashboard.html';
+            }, 600);
+          } else {
+            alert('Please fill in all fields correctly.');
+          }
+        });
+      }
+
+      // Real-time validation
+      if (usernameInput) {
+        usernameInput.addEventListener('input', function() {
+          if (this.value.trim()) {
+            this.style.borderColor = '';
+            usernameError.textContent = '';
+          }
+        });
+      }
+
+      if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+          if (this.value.length >= 6) {
+            this.style.borderColor = '';
+            passwordError.textContent = '';
+          }
+        });
+      }
+
+      // Forgot password
+      if (forgotLink) {
+        forgotLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          alert('Password reset link would be sent to your registered email.');
+        });
+      }
+
+      // Register link
+      if (registerLink) {             
+        registerLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          alert('Please contact concierge@luxelanding.com for membership inquiries.');
+        });
+      }
+
+      // Load saved preference
+      const rememberCheckbox = document.getElementById('remember');
+      if (rememberCheckbox && localStorage.getItem('rememberLuxe') === 'true') {
+        rememberCheckbox.checked = true;
+      }
+    })();
+  </script>
+</body>
+</html>
